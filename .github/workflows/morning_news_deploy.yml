@@ -1,14 +1,13 @@
 # Morning_News デプロイと Discord 通知
-# 毎朝のタスクが data/latest.json を push すると起動し、
-#   1) リポジトリ全体を GitHub Pages に公開
-#   2) 07:00 (JST) まで待ってから Discord に今日の号のURLを通知
+# main への push で起動し、
+#   1) リポジトリ全体を GitHub Pages に公開 (デザイン変更の push でも公開する)
+#   2) data/latest.json が変わった push と手動実行のときだけ、07:00 (JST) まで待って Discord に今日の号のURLを通知
 # Discord の Webhook URL はリポジトリの Secrets「DISCORD_WEBHOOK_URL」に保存する (コードやNotionには書かない)。
 name: morning_news_deploy
 
 on:
   push:
     branches: [main]
-    paths: ["data/latest.json"]
   workflow_dispatch:
     inputs:
       skip_wait:
@@ -47,10 +46,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 今日のデータが更新されたか確認
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || git diff --name-only HEAD~1 HEAD | grep -qx "data/latest.json"; then
+            echo "notify=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "notify=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.changed.outputs.notify == 'true'
         with:
           node-version: "20"
       - name: Discord に通知
+        if: steps.changed.outputs.notify == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           PAGE_URL: ${{ needs.deploy.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
