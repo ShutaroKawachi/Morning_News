@@ -1,7 +1,8 @@
 /*
   Morning_News スタイル
-  Figma: Morning_News (Mobile Mock 390px) の変数・カードをそのままCSS変数に移植。
+  Figma: Morning_News (Mobile Mock 390px)「01_ホーム」の変数・カードをCSS変数に移植。
   携帯での閲覧を主体とし、幅 560px 以上では中央寄せの1カラムにする。
+  天気によって body に weather_sunny / weather_rain が付き、背景写真とヘッダーの色が変わる。
 */
 
 /* --- 変更しやすい値 (Figma の Morning_News Colors に対応) --- */
@@ -16,21 +17,40 @@
   --ink_main: #23395B;      /* 本文の主色 */
   --ink_sub: #5B6B84;       /* 補足テキスト */
   --line_soft: #EADFCB;     /* 罫線 */
-  --radius_card: 18px;      /* カードの角丸 */
+  --header_top: rgba(234, 241, 255, 0.5); /* ヘッダーグラデーション上端 (半透明で写真が透ける) */
+  --header_sunny: #FFA232;  /* 晴れのヘッダー下端 */
+  --header_rain: #328BFF;   /* 雨天のヘッダー下端 */
+  --photo_sunny: url("assets/morning_news_261202_2.jpg"); /* 晴れの背景写真 */
+  --photo_rain: url("assets/morning_news_261202_3.jpg");  /* 雨天の背景写真 */
+  --photo_blur: 5px;        /* 背景写真のぼかし */
+  --font_header: "ab-kokoro-no3", "AB-kokoro_no3", "Zen Kaku Gothic New", sans-serif; /* ヘッダー用 (Adobe Fonts のCSS名がキットと違えばここを変更) */
+  --radius_card: 10px;      /* カードの角丸 */
+  --radius_row: 16px;       /* メニュー行の角丸 */
+  --tab_width: 57px;        /* タブ1つ分の下地の幅 */
   --tab_height: 72px;       /* 下部タブの高さ */
   --max_width: 560px;       /* PC表示時の最大幅 */
 }
 
 * { box-sizing: border-box; }
 
+html { background: var(--bg_cream); }
+body { background: transparent; } /* 背景写真 (.back_photo) を見せるため body には色を塗らない */
+
 html, body {
   margin: 0;
-  background: var(--bg_cream);
   color: var(--ink_main);
   font-family: "Zen Kaku Gothic New", system-ui, sans-serif;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
 }
+
+/* --- 背景写真 (画面に固定し、ぼかして敷く) --- */
+.back_photo {
+  position: fixed; inset: calc(var(--photo_blur) * -3); z-index: -1;
+  background: var(--photo_sunny) center / cover no-repeat, var(--bg_cream);
+  filter: blur(var(--photo_blur));
+}
+.weather_rain .back_photo { background-image: var(--photo_rain); }
 
 #app {
   max-width: var(--max_width);
@@ -49,16 +69,20 @@ html, body {
 
 /* --- ヘッダー --- */
 .page_header {
-  background: linear-gradient(160deg, var(--sky_base) 0%, var(--dawn_peach) 100%);
-  border-radius: 0 0 28px 28px;
-  padding: calc(40px + env(safe-area-inset-top)) 24px 28px;
+  background: linear-gradient(to bottom, var(--header_top) 0.962%, var(--header_sunny) 100%);
+  padding: calc(56px + env(safe-area-inset-top)) 24px 28px;
+  color: #FFFFFF;
 }
-.page_header .sub { margin: 0; font-size: 13px; font-weight: 500; }
-.page_header h1 { margin: 2px 0 0; font-size: 26px; font-weight: 700; letter-spacing: 0.02em; }
-.sample_badge { display: inline-block; margin-top: 8px; padding: 1px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.7); font-size: 11px; font-weight: 700; }
+.weather_rain .page_header { background: linear-gradient(to bottom, var(--header_top) 0.962%, var(--header_rain) 100%); }
+.page_header .sub { margin: 0; font-size: 13px; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.page_header h1 { margin: 0; font-family: var(--font_header); font-weight: 400; font-size: 30px; line-height: 1.55; }
+.page_header h1 .num { font-size: 36px; }   /* 日付の数字 */
+.page_header h1 .unit { font-size: 24px; }  /* 「月」「日」 */
+.page_header .date_title { font-size: 36px; }
+.sample_badge { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.7); color: var(--ink_main); font-size: 11px; font-weight: 700; }
 
 .content { padding: 20px 16px 8px; display: flex; flex-direction: column; gap: 14px; }
-.section_title { margin: 8px 2px -4px; font-size: 13px; font-weight: 700; color: var(--ink_sub); letter-spacing: 0.08em; }
+.section_title { margin: 0 2px; font-size: 13px; font-weight: 700; color: var(--ink_sub); letter-spacing: 0.08em; line-height: 1.55; text-shadow: 0 0 6px rgba(255, 255, 255, 0.9); } /* 写真の上でも読めるよう白くにじませる */
 
 /* --- カード --- */
 .card {
@@ -77,13 +101,14 @@ html, body {
 .badge.peach { background: var(--dawn_peach); font-size: 11px; }
 
 /* ホーム: 天気 */
-.weather { display: flex; align-items: center; gap: 16px; border-radius: 20px; padding: 18px 20px; }
+.weather { display: flex; align-items: center; gap: 16px; padding: 18px 20px; }
 .weather .icon { font-size: 40px; line-height: 1; }
 .weather .temp { font-size: 28px; font-weight: 700; color: var(--ink_main); margin: 0; }
-.holiday { align-self: flex-start; padding: 8px 14px; border-radius: 99px; background: var(--mint_base); font-size: 13px; font-weight: 700; }
+.holiday { line-height: 1.55; align-self: flex-start; padding: 8px 14px; border-radius: 99px; background: var(--mint_base); font-size: 13px; font-weight: 700; }
 .holiday small { display: block; font-weight: 400; color: var(--ink_sub); }
-.pickup { background: #FFF1E6; border: 1.5px dashed var(--dawn_sunrise); }
-.menu_row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; background: var(--surface_white); color: var(--ink_main); text-decoration: none; }
+.pickup { background: #FFF1E6; border: 1.5px dashed var(--dawn_sunrise); border-radius: 18px; padding: 14px 18px; }
+.menu_row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--radius_row); background: var(--surface_white); border: 1px solid var(--line_soft); color: var(--ink_main); text-decoration: none; }
+.menu_row .icon { font-size: 20px; }
 .menu_row .name { flex: 1; font-size: 15px; font-weight: 700; }
 .menu_row .count { font-size: 13px; color: var(--ink_sub); }
 
@@ -113,27 +138,29 @@ pre.code {
   font-family: "M PLUS 1 Code", ui-monospace, monospace; font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre;
 }
 .release ul { margin: 6px 0; padding-left: 1.2em; color: var(--ink_sub); font-size: 13px; }
-.tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: var(--surface_white); }
+.tip { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 14px; background: var(--surface_white); border: 1px solid var(--line_soft); }
 .tip .badge { flex-shrink: 0; margin-top: 2px; }
 .tip h3 { margin: 0; font-size: 14px; font-weight: 500; }
 .tip p { margin: 4px 0 0; font-size: 13px; color: var(--ink_sub); }
 code { font-family: "M PLUS 1 Code", ui-monospace, monospace; font-size: 0.92em; background: #F3EEE4; padding: 0 4px; border-radius: 4px; }
 
-.empty { text-align: center; color: var(--ink_sub); font-size: 13px; padding: 12px; }
+.empty { text-align: center; color: var(--ink_sub); font-size: 13px; padding: 12px; background: rgba(255, 255, 255, 0.85); border-radius: var(--radius_card); margin: 20px 16px; }
 .footer_note { text-align: center; font-size: 11px; color: var(--ink_sub); padding: 8px 0 0; }
 
-/* --- 下部タブ --- */
+/* --- 下部タブ (Figma: Tab Bar。タブは均等配置、下地の幅は57pxで統一) --- */
 .tab_bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: flex; justify-content: space-around; align-items: center;
   height: calc(var(--tab_height) + env(safe-area-inset-bottom));
-  padding: 0 12px env(safe-area-inset-bottom);
-  background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--line_soft);
-  backdrop-filter: blur(8px);
+  padding: 0 16px calc(8px + env(safe-area-inset-bottom));
+  background: var(--surface_white);
+  filter: drop-shadow(0 -2px 2px rgba(195, 195, 195, 0.25));
 }
 .tab_bar a {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 6px 12px; border-radius: 14px; color: var(--ink_sub); text-decoration: none; font-size: 11px; font-weight: 500;
+  width: var(--tab_width); padding: 6px 0; border-radius: 14px;
+  color: var(--ink_sub); text-decoration: none; font-size: 11px; font-weight: 500; line-height: 1.5; white-space: nowrap;
 }
-.tab_bar a .tab_icon { font-size: 18px; line-height: 1.2; }
-.tab_bar a.is_active { background: var(--dawn_peach); color: var(--ink_main); font-weight: 700; }
+.tab_bar a .tab_icon { font-size: 18px; }
+.tab_bar a .tab_label_small { font-size: 9px; line-height: 16.5px; } /* 「プログラム」を57pxに収める */
+.tab_bar a.is_active { background: var(--dawn_peach); color: var(--ink_main); font-weight: 700; box-shadow: inset 0 2px 2px #BF9767; }

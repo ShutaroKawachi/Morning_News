@@ -22,7 +22,8 @@ Alexa (起床アラーム停止のルーティン / 「今日のニュースを�
 | パス | 内容 |
 |---|---|
 | `index.html` | エントリー (Pages の仕様で名前固定) |
-| `morning_news_261202_1.css` / `.js` | 画面の見た目と描画。Figma「Morning_News」のモックに準拠 |
+| `morning_news_261202_1.1.css` / `.js` | 画面の見た目と描画。Figma「Morning_News」の 01_ホーム に準拠 |
+| `assets/morning_news_261202_2.jpg` / `_3.jpg` | 背景写真 (晴れ / 雨天)。天気アイコンが rainy・snowy・storm なら雨天用 |
 | `data/schema.json` | 1日分のデータのテンプレート (JSON Schema) |
 | `data/latest.json` | 最新号 (初期状態はサンプル) |
 | `data/archive/YYYY-MM-DD.json` | 過去号。`?date=YYYY-MM-DD` で表示 |

@@ -2,22 +2,38 @@
 <!--
   Morning_News エントリーページ (GitHub Pages が最初に開くため index.html 固定)
   読み込み:
-    - morning_news_261202_1.css : 見た目 (Figma モック Morning_News に準拠)
-    - morning_news_261202_1.js  : data/latest.json を読み込み4ページを描画
+    - morning_news_261202_1.1.css : 見た目 (Figma モック Morning_News「01_ホーム」に準拠)
+    - morning_news_261202_1.1.js  : data/latest.json を読み込み4ページを描画、天気で背景写真とヘッダー色を切り替え
+    - assets/morning_news_261202_2.jpg : 晴れ用の背景写真 (AdobeStock_325601627 を縦長に切り出し)
+    - assets/morning_news_261202_3.jpg : 雨天用の背景写真 (AdobeStock_211817109 を縦長に切り出し)
+    - Adobe Fonts (キット qwc6ohn) : ヘッダーの日付・見出し用フォント AB-kokoro_no3
     - Google Fonts (Zen Kaku Gothic New / M PLUS 1 Code) : 本文と、コード表示のフォント
 -->
 <html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#7EC8E3">
+  <meta name="theme-color" content="#FFA232">
   <title>Morning_News</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+1+Code&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="morning_news_261202_1.css">
+  <link rel="preload" as="image" href="assets/morning_news_261202_2.jpg">
+  <link rel="stylesheet" href="morning_news_261202_1.1.css">
+  <script>
+    (function(d) {
+      var config = {
+        kitId: 'qwc6ohn',
+        scriptTimeout: 3000,
+        async: true
+      },
+      h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+    })(document);
+  </script>
 </head>
-<body>
+<body class="weather_sunny">
+  <div class="back_photo" aria-hidden="true"></div>
+
   <main id="app" aria-live="polite">
     <section class="page" data-page="home" aria-label="ホーム"></section>
     <section class="page" data-page="news" aria-label="時事ニュース"></section>
@@ -26,12 +42,12 @@
   </main>
 
   <nav class="tab_bar" aria-label="ページ切り替え">
-    <a href="#home" data-tab="home"><span class="tab_icon">☀</span><span>ホーム</span></a>
-    <a href="#news" data-tab="news"><span class="tab_icon">🗞</span><span>時事</span></a>
-    <a href="#knowledge" data-tab="knowledge"><span class="tab_icon">💡</span><span>知識</span></a>
-    <a href="#programming" data-tab="programming"><span class="tab_icon">⌨</span><span>プログラム</span></a>
+    <a href="#home" data-tab="home"><span class="tab_icon">☀</span><span class="tab_label">ホーム</span></a>
+    <a href="#news" data-tab="news"><span class="tab_icon">🗞</span><span class="tab_label">時事</span></a>
+    <a href="#knowledge" data-tab="knowledge"><span class="tab_icon">💡</span><span class="tab_label">知識</span></a>
+    <a href="#programming" data-tab="programming"><span class="tab_icon">⌨</span><span class="tab_label tab_label_small">プログラム</span></a>
   </nav>
 
-  <script src="morning_news_261202_1.js"></script>
+  <script src="morning_news_261202_1.1.js"></script>
 </body>
 </html>

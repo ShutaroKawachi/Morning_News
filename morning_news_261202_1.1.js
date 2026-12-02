@@ -2,6 +2,7 @@
   Morning_News 描画スクリプト
   - data/latest.json (形は data/schema.json) を読み込み、ホーム / 時事ニュース / 知識アップ / プログラミングの4ページを描画する
   - ?date=YYYY-MM-DD を付けると data/archive/YYYY-MM-DD.json (過去の号) を表示する
+  - 天気アイコンが雨・雪・嵐なら body に weather_rain を付け、背景写真とヘッダー色を雨天用にする (Figma: backPhoto / header の rain)
   - ライブラリは使っていない (素の JavaScript)
 */
 
@@ -10,6 +11,7 @@ const DATA_LATEST_PATH = "data/latest.json";      // 最新号のJSON
 const DATA_ARCHIVE_DIR = "data/archive/";         // 過去号のJSONを置くフォルダ
 const PAGE_ORDER = ["home", "news", "knowledge", "programming"]; // タブとスワイプの順番
 const SWIPE_THRESHOLD_PX = 70;                    // ページ送りと判定する横スワイプ量
+const RAIN_WEATHER_ICONS = ["rainy", "snowy", "storm"]; // 雨天用の見た目にする天気
 const WEATHER_ICONS = { sunny: "☀️", partly_cloudy: "⛅", cloudy: "☁️", rainy: "☔", snowy: "❄️", storm: "⛈" }; // 天気アイコン
 
 let current_page = "home"; // 表示中のページ名
@@ -51,11 +53,31 @@ function format_date(date_text, weekday) {
 }
 
 
-/* --- ヘッダーHTML ----
-　　各ページ共通のグラデーションヘッダー。サンプルデータなら印を付ける。
+/* --- 日付見出しHTML ----
+　　"12月2日 (水)" の数字と「月」「日」を別の大きさで表示するため span で分ける (Figma: 数字36px / 単位24px)。
 */
-function header_html(sub, title, is_sample) {
-  return `<header class="page_header"><p class="sub">${escape_html(sub)}</p><h1>${escape_html(title)}</h1>${is_sample ? '<span class="sample_badge">サンプルデータ</span>' : ""}</header>`;
+function date_title_html(date_text, weekday) {
+  const [, month, day] = date_text.split("-").map(Number); // 月と日
+  return `<span class="num">${month}</span><span class="unit">月</span><span class="num">${day}</span><span class="unit">日</span><span class="num"> (${escape_html(weekday)})</span>`;
+}
+
+
+/* --- ヘッダーHTML ----
+　　各ページ共通のグラデーションヘッダー。title_html は組み立て済みHTML、sub が空なら補足行を出さない。サンプルデータなら印を付ける。
+*/
+function header_html(sub, title_html, is_sample) {
+  return `<header class="page_header">${sub ? `<p class="sub">${escape_html(sub)}</p>` : ""}<h1>${title_html}</h1>${is_sample ? '<span class="sample_badge">サンプルデータ</span>' : ""}</header>`;
+}
+
+
+/* --- 天気による見た目の切り替え ----
+　　天気アイコンが雨天系なら body を weather_rain、それ以外は weather_sunny にする。
+*/
+function apply_weather_theme(weather) {
+  const is_rain = RAIN_WEATHER_ICONS.includes(weather && weather.icon); // 雨天用にするか
+  document.body.classList.toggle("weather_rain", is_rain);
+  document.body.classList.toggle("weather_sunny", !is_rain);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", is_rain ? "#328BFF" : "#FFA232");
 }
 
 
@@ -87,11 +109,11 @@ function render_home(data) {
 
   const topic_count = 2 + (data.programming.releases.length ? 1 : 0) + data.programming.tips.length; // プログラミングの項目数
   parts.push(`<h2 class="section_title">今日のメニュー</h2>
-    <a class="menu_row" href="#news"><span>🗞</span><span class="name">時事ニュース</span><span class="count">${data.news.length}件 ›</span></a>
-    <a class="menu_row" href="#knowledge"><span>💡</span><span class="name">知識アップ</span><span class="count">${data.knowledge.length}件 ›</span></a>
-    <a class="menu_row" href="#programming"><span>⌨</span><span class="name">プログラミング</span><span class="count">${topic_count}トピック ›</span></a>`);
+    <a class="menu_row" href="#news"><span class="icon">🗞</span><span class="name">時事ニュース</span><span class="count">${data.news.length}件 ›</span></a>
+    <a class="menu_row" href="#knowledge"><span class="icon">💡</span><span class="name">知識アップ</span><span class="count">${data.knowledge.length}件 ›</span></a>
+    <a class="menu_row" href="#programming"><span class="icon">⌨</span><span class="name">プログラミング</span><span class="count">${topic_count}トピック ›</span></a>`);
 
-  return header_html("おはようございます ☀", format_date(data.date, home.weekday), data.is_sample) + `<div class="content">${parts.join("")}</div>`;
+  return header_html("", date_title_html(data.date, home.weekday), data.is_sample) + `<div class="content">${parts.join("")}</div>`;
 }
 
 
@@ -210,6 +232,7 @@ async function init() {
     const res = await fetch(`${path}?t=${Date.now()}`); // JSON取得結果
     if (!res.ok) throw new Error(res.status);
     const data = await res.json(); // 1日分のデータ
+    apply_weather_theme(data.home.weather);
     const renderers = { home: render_home, news: render_news, knowledge: render_knowledge, programming: render_programming }; // ページ名と描画関数
     for (const name of PAGE_ORDER) document.querySelector(`[data-page="${name}"]`).innerHTML = renderers[name](data);
     document.title = `Morning_News ${data.date}`;
