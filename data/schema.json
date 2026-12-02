@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Morning_News daily issue",
+  "description": "Morning_News の1日分のデータ。毎朝のタスクが data/latest.json と data/archive/YYYY-MM-DD.json に書き出す。Webサイト・Alexaスキル・Discord通知はすべてこの形を読む。",
+  "type": "object",
+  "required": ["schema_version", "date", "generated_at", "home", "news", "knowledge", "programming", "alexa"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "date": { "type": "string", "format": "date", "description": "JSTの日付 YYYY-MM-DD" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "is_sample": { "type": "boolean", "description": "サンプルデータなら true" },
+    "home": {
+      "type": "object",
+      "required": ["weekday", "weather", "holiday", "book", "pickup"],
+      "properties": {
+        "weekday": { "type": "string", "description": "曜日1文字 (例: 水)" },
+        "weather": {
+          "type": "object",
+          "required": ["location", "summary", "temp_max", "temp_min", "precip_prob", "advice"],
+          "properties": {
+            "location": { "type": "string" },
+            "summary": { "type": "string", "description": "例: 晴れのちくもり" },
+            "icon": { "enum": ["sunny", "cloudy", "rainy", "snowy", "partly_cloudy", "storm"] },
+            "temp_max": { "type": "number" },
+            "temp_min": { "type": "number" },
+            "precip_prob": { "type": "number", "description": "日中の最大降水確率 %" },
+            "advice": { "type": "string", "description": "服装・傘などの一言 (40字以内)" },
+            "source_url": { "type": "string" }
+          }
+        },
+        "holiday": {
+          "type": ["object", "null"],
+          "description": "祝日・記念日。無ければ null",
+          "properties": {
+            "name": { "type": "string" },
+            "is_national_holiday": { "type": "boolean" },
+            "description": { "type": "string", "description": "60字以内" }
+          }
+        },
+        "book": {
+          "type": ["object", "null"],
+          "description": "ブックリストの未読・進行中から1冊。無ければ null",
+          "properties": {
+            "title": { "type": "string" },
+            "author": { "type": "string" },
+            "status": { "enum": ["未読", "進行中"] },
+            "reason": { "type": "string", "description": "おすすめ理由 1〜2文" },
+            "notion_url": { "type": "string" }
+          }
+        },
+        "pickup": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "余程緊急性が高い場合のみ。通常は空配列",
+          "items": {
+            "type": "object",
+            "required": ["title", "summary"],
+            "properties": {
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "news": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["category", "title", "summary_easy", "body", "sources"],
+        "properties": {
+          "category": { "enum": ["政治", "経済", "国際", "社会", "科学・技術", "生活", "文化", "スポーツ"] },
+          "title": { "type": "string" },
+          "summary_easy": { "type": "string", "description": "専門用語を避けた2文の概要" },
+          "body": { "type": "string", "description": "300〜500字。段落は \\n\\n で区切る" },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "url"],
+              "properties": { "name": { "type": "string" }, "url": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "knowledge": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["field", "title", "body"],
+        "properties": {
+          "field": { "type": "string", "description": "例: 行動経済学 / 難読漢字" },
+          "title": { "type": "string" },
+          "reading": { "type": "string", "description": "難読漢字・熟語の読み (任意)" },
+          "body": { "type": "string", "description": "200〜400字" }
+        }
+      }
+    },
+    "programming": {
+      "type": "object",
+      "required": ["releases", "algorithm", "feature", "tips"],
+      "properties": {
+        "releases": {
+          "type": "array",
+          "description": "該当なしなら空配列",
+          "items": {
+            "type": "object",
+            "required": ["target", "version", "changes"],
+            "properties": {
+              "target": { "type": "string", "description": "例: TypeScript / Unity / VS Code" },
+              "tier": { "enum": ["main", "sub", "tool"] },
+              "version": { "type": "string" },
+              "released_on": { "type": "string" },
+              "changes": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
+              "url": { "type": "string", "description": "公式ドキュメント。無ければ省略" }
+            }
+          }
+        },
+        "algorithm": {
+          "type": "object",
+          "required": ["name", "summary", "how_it_works", "complexity", "usage"],
+          "properties": {
+            "name": { "type": "string" },
+            "summary": { "type": "string" },
+            "how_it_works": { "type": "string" },
+            "complexity": { "type": "string", "description": "例: 時間 O(n log n) / 空間 O(n)" },
+            "usage": { "type": "string", "description": "どう使えるか" },
+            "code": { "$ref": "#/$defs/code" }
+          }
+        },
+        "feature": {
+          "type": "object",
+          "required": ["lang", "name", "body"],
+          "properties": {
+            "lang": { "type": "string" },
+            "name": { "type": "string" },
+            "prerequisite": {
+              "type": ["object", "null"],
+              "description": "未紹介の基礎がある場合に先に説明する",
+              "properties": { "name": { "type": "string" }, "body": { "type": "string" } }
+            },
+            "body": { "type": "string" },
+            "code": { "$ref": "#/$defs/code" },
+            "url": { "type": "string" }
+          }
+        },
+        "tips": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["lang", "title", "body"],
+            "properties": {
+              "lang": { "type": "string" },
+              "title": { "type": "string" },
+              "body": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "alexa": {
+      "type": "object",
+      "required": ["speech"],
+      "properties": {
+        "speech": { "type": "string", "description": "Alexaが読み上げる概要のみの原稿 (深掘りなし、目安60〜90秒・400〜600字)。記号やURLを含めない" }
+      }
+    },
+    "notion_url": { "type": "string", "description": "バックナンバーに保存したページのURL" }
+  },
+  "$defs": {
+    "code": {
+      "type": "object",
+      "required": ["lang", "snippet"],
+      "properties": {
+        "lang": { "type": "string" },
+        "snippet": { "type": "string", "description": "20行以内" }
+      }
+    }
+  }
+}

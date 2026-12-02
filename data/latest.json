@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-02",
+  "generated_at": "2026-12-02T06:45:00+09:00",
+  "is_sample": true,
+  "home": {
+    "weekday": "水",
+    "weather": {
+      "location": "東京都",
+      "summary": "晴れ時々くもり",
+      "icon": "partly_cloudy",
+      "temp_max": 14,
+      "temp_min": 6,
+      "precip_prob": 10,
+      "advice": "朝晩は冷えます。薄手のコートがあると安心。",
+      "source_url": ""
+    },
+    "holiday": null,
+    "book": {
+      "title": "（サンプル）未読の本がここに入ります",
+      "author": "著者名",
+      "status": "未読",
+      "reason": "ブックリストに「読了」以外の本があるときだけ表示されます。",
+      "notion_url": "https://app.notion.com/p/0632274089388328929d01371754c771"
+    },
+    "pickup": []
+  },
+  "news": [
+    {
+      "category": "社会",
+      "title": "【サンプル】時事ニュースのタイトルがここに入ります",
+      "summary_easy": "専門用語をできるだけ使わずに、何が起きたのかを2文でまとめた概要です。忙しい朝はここだけ読めば流れがつかめます。",
+      "body": "ここには300〜500字程度の本文が入ります。いつ・どこで・誰が・何をしたのか、背景にどんな事情があるのか、今後どうなりそうかを順に説明します。\n\n段落は空行で区切られ、Webページでは「続きを読む」を押すと展開されます。出典リンクは本文の下に表示されます。",
+      "sources": [{ "name": "出典名", "url": "https://example.com" }]
+    },
+    {
+      "category": "経済",
+      "title": "【サンプル】2件目のニュース",
+      "summary_easy": "2件目の概要です。分野は政治・経済・国際・社会・科学技術・生活などから偏りなく選ばれます。",
+      "body": "2件目の本文です。",
+      "sources": [{ "name": "出典名", "url": "https://example.com" }]
+    },
+    {
+      "category": "科学・技術",
+      "title": "【サンプル】3件目のニュース",
+      "summary_easy": "3件目の概要です。実際の配信では5件ほど並びます。",
+      "body": "3件目の本文です。",
+      "sources": [{ "name": "出典名", "url": "https://example.com" }]
+    }
+  ],
+  "knowledge": [
+    {
+      "field": "行動経済学",
+      "title": "アンカリング効果",
+      "body": "最初に見た数字が、その後の判断の「錨(いかり)」になってしまう現象です。たとえば定価1万円の横に「今だけ6千円」とあると、6千円が実際の価値より安く感じられます。カーネマンとトベルスキーの実験では、ルーレットで出たでたらめな数字でさえ、その後の推定値を引っ張ることが示されました。交渉では先に数字を出した側が有利になりやすい、と言われる理由のひとつです。"
+    },
+    {
+      "field": "難読漢字",
+      "title": "東雲",
+      "reading": "しののめ",
+      "body": "夜明け前、東の空がほのかに明るくなる頃のこと。古代の住居で明かり取りに使われた篠竹(しのだけ)の編み目「篠の目」が語源という説があり、そこから差し込む光を夜明けに重ねたとも言われます。「曙(あけぼの)」よりも少し早い時間帯を指すとされます。"
+    }
+  ],
+  "programming": {
+    "releases": [],
+    "algorithm": {
+      "name": "A*(エースター)探索",
+      "summary": "スタートからゴールまでの最短経路を、ゴールへの「見込み距離」を手がかりに効率よく探すアルゴリズム。",
+      "how_it_works": "各マスについて「ここまでの実コスト g」と「ゴールまでの推定コスト h」を足した f = g + h を計算し、f が最小のマスから順に広げていきます。h がゴールまでの実距離を超えない(過大評価しない)限り、見つかる経路は最短であることが保証されます。",
+      "complexity": "最悪 O(b^d)",
+      "usage": "Unity のグリッドマップでの敵の経路探索、タイルベースのゲームの移動範囲計算など。NavMesh を使わない2Dゲームでよく自作されます。",
+      "code": {
+        "lang": "C#",
+        "snippet": "// f = g + h が最小のノードから展開する\nvar open = new PriorityQueue<Vector2Int, int>();\nopen.Enqueue(start, Heuristic(start, goal));\nwhile (open.TryDequeue(out var cur, out _)) {\n    if (cur == goal) return Rebuild(cameFrom, cur);\n    foreach (var next in Neighbors(cur)) {\n        int g = gScore[cur] + 1;\n        if (g < gScore.GetValueOrDefault(next, int.MaxValue)) {\n            cameFrom[next] = cur;\n            gScore[next] = g;\n            open.Enqueue(next, g + Heuristic(next, goal));\n        }\n    }\n}"
+      }
+    },
+    "feature": {
+      "lang": "TypeScript",
+      "name": "satisfies 演算子",
+      "prerequisite": {
+        "name": "型注釈と型推論",
+        "body": "`const a: T = ...` のように型注釈を書くと、変数の型は T に「広げられ」ます。注釈を書かなければ、TypeScript は値から最も具体的な型を推論します。"
+      },
+      "body": "`satisfies` は「この値が型 T に合っているか」だけを検査し、変数の型は推論されたまま残します。型注釈のように型を広げないので、キーの補完やリテラル型を失わずに設定オブジェクトの書き間違いを検出できます。",
+      "code": {
+        "lang": "TypeScript",
+        "snippet": "type Palette = Record<string, string>;\nconst colors = {\n  sky: \"#7EC8E3\",\n  dawn: \"#FFD6A5\",\n} satisfies Palette;\n\ncolors.sky; // 補完が効き、型は string のまま\n// colors.sea; // エラー: 存在しないキー"
+      },
+      "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html"
+    },
+    "tips": [
+      {
+        "lang": "Unity (C#)",
+        "title": "Update 内の GetComponent はキャッシュする",
+        "body": "GetComponent は毎フレーム呼ぶとコストが積み重なります。Awake や Start で一度取得してフィールドに保存しておくのが定石です。"
+      },
+      {
+        "lang": "TypeScript",
+        "title": "as const で配列からユニオン型を作る",
+        "body": "`const modes = [\"home\", \"news\"] as const;` と書けば `typeof modes[number]` で \"home\" | \"news\" 型が得られ、値と型を一か所で管理できます。"
+      }
+    ]
+  },
+  "alexa": {
+    "speech": "おはようございます。12月2日、水曜日です。これはサンプルの原稿です。東京は晴れ時々くもり、最高気温14度、最低気温6度、降水確率は10パーセントです。今日の時事ニュースは3件です。1件目、サンプルの見出し。2件目、サンプルの見出し。3件目、サンプルの見出し。知識アップは、行動経済学のアンカリング効果と、難読漢字の東雲。プログラミングは、A*探索と、TypeScriptのsatisfies演算子を紹介しています。詳しくはDiscordに届くリンクからご覧ください。いってらっしゃい。"
+  }
+}

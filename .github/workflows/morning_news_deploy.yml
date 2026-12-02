@@ -1,0 +1,58 @@
+# Morning_News デプロイと Discord 通知
+# 毎朝のタスクが data/latest.json を push すると起動し、
+#   1) リポジトリ全体を GitHub Pages に公開
+#   2) 07:00 (JST) まで待ってから Discord に今日の号のURLを通知
+# Discord の Webhook URL はリポジトリの Secrets「DISCORD_WEBHOOK_URL」に保存する (コードやNotionには書かない)。
+name: morning_news_deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/latest.json"]
+  workflow_dispatch:
+    inputs:
+      skip_wait:
+        description: "07:00 まで待たずにすぐ通知する"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  notify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Discord に通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          SKIP_WAIT: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_wait }}
+        run: node scripts/morning_news_261202_1_notify.mjs

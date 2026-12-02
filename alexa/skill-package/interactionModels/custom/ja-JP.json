@@ -1,0 +1,28 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "モーニングニュース",
+      "intents": [
+        {
+          "name": "ReadNewsIntent",
+          "slots": [],
+          "samples": [
+            "今日のニュースを読んで",
+            "ニュースを読んで",
+            "ニュースを読み上げて",
+            "今日のニュース",
+            "朝のニュース",
+            "今日の内容を教えて",
+            "ニュースを教えて"
+          ]
+        },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ],
+      "types": []
+    }
+  }
+}
