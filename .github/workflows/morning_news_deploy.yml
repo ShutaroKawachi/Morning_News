@@ -3,6 +3,7 @@
 #   1) リポジトリ全体を GitHub Pages に公開 (デザイン変更の push でも公開する)
 #   2) data/latest.json が変わった push と手動実行のときだけ、07:00 (JST) まで待って Discord に今日の号のURLを通知
 # Discord の Webhook URL はリポジトリの Secrets「DISCORD_WEBHOOK_URL」に保存する (コードやNotionには書かない)。
+# 使用アクションは Node.js 24 対応版に統一 (upload-pages-artifact と deploy-pages は同じ世代 v5 を組み合わせること。世代がずれると artifact が見つからず deploy が失敗する)。
 name: morning_news_deploy
 
 on:
@@ -33,19 +34,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: .
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   notify:
     needs: deploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - name: 今日のデータが更新されたか確認
@@ -56,10 +57,10 @@ jobs:
           else
             echo "notify=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.changed.outputs.notify == 'true'
         with:
-          node-version: "20"
+          node-version: "24"
       - name: Discord に通知
         if: steps.changed.outputs.notify == 'true'
         env:
