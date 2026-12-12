@@ -90,8 +90,9 @@
     },
     "knowledge": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 3,
+      "description": "件数はNotion「Morning_News コンテンツ管理」の分量に従う。ここは上限の安全柵 (表示崩れ・読み上げ過多を防ぐ)",
+      "minItems": 1,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "required": ["field", "title", "body"],
